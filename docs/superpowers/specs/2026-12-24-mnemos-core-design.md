@@ -89,8 +89,8 @@ I recommended C first. You asked for the original thesis as the base, and the fu
 |---|---|
 | `id`, `kind` | `raw` (what happened) or `abstract` (learned generalization) |
 | `text`, `entities`, `claims` | Content, plus structured subject–attribute–value claims with an optional context |
-| `valid_from`, `valid_until` | When the fact was true |
-| `recorded_at`, `retired_at` | When the system learned it and stopped believing it |
+| `valid_from`, `valid_until` | When the fact was true. Stored on each claim, because one record can hold several facts. |
+| `recorded_at`, `closed_at` | When the system learned it, and when it learned the fact had ended (`closed_at` is per claim) |
 | `source`, `stated_or_inferred`, `confidence` | Inferred facts are always labelled as inferred |
 | `evidence_ids` | The raw records behind an abstraction |
 | `released_evidence` | Count and date range of evidence evicted after abstraction |
@@ -175,7 +175,7 @@ The reader is `gemma4:e4b`, already installed. `llama3:8b` repeats the main comp
 
 **Known limit.** LongMemEval has little recurring structure, which works against consolidation. With about 230 test questions, a similar published comparison had an uncertainty of roughly ±6 to 7 points. Real-data accuracy can therefore reveal only large differences.
 
-**Cost of real data.** At the speed measured on this laptop (about 1.3 seconds to read 2,200 tokens and 78 tokens per second written, from one short test), extracting claims from about 23,000 LongMemEval sessions would take roughly a day of background computing before duplicate sessions are removed. It is cached and can resume. G0 measures it properly. If it exceeds 12 hours, the fitting half is reduced by random sampling and the test half stays complete. `gemma4:12b` only just fits this GPU, so judging runs separately from answering.
+**Cost of real data.** Measured at G0: about 5.75 seconds per session, so roughly 37 hours for about 23,000 LongMemEval sessions before duplicates are removed. The test half alone would take about 18 hours, which breaks the 12-hour limit below unless many sessions repeat. The number of unique sessions is unknown until the data is downloaded, so this is settled at the start of G4. It is cached and can resume. If it exceeds 12 hours, the fitting half is reduced by random sampling and the test half stays complete. `gemma4:12b` only just fits this GPU, so judging runs separately from answering.
 
 We also report how much of the needed evidence survives, which is measured without a judge.
 

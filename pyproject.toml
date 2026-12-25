@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mnemos"
+version = "0.0.1"
+description = "Research code for a jointly trained memory lifecycle under a hard storage limit"
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy", "scikit-learn", "cma", "tiktoken", "matplotlib", "pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+mnemos = "mnemos.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mnemos*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
