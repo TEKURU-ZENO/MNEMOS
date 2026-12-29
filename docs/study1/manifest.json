@@ -1,0 +1,254 @@
+{
+  "study": "MNEMOS Study 1, development stage",
+  "commit": "0c66bd762a4ecb0de0a8068dbf0c1eb30225e9f2",
+  "frozen_on": "2026-12-29",
+  "environment": {
+    "python": "3.11.9",
+    "system": "Windows 11, 10.0.26300, x64",
+    "packages": "requirements-lock.txt"
+  },
+  "shared": {
+    "storage_limits": [
+      0.05,
+      0.15,
+      0.3
+    ],
+    "read_limit_tokens": 256,
+    "questions": [
+      "current",
+      "past",
+      "learned",
+      "rare",
+      "transfer",
+      "unanswerable"
+    ],
+    "best_simple_rules": [
+      [
+        "all",
+        "trusted",
+        "release",
+        "tidy",
+        "trusted"
+      ],
+      [
+        "trusted",
+        "trusted",
+        "recur",
+        "tidy",
+        "varied"
+      ],
+      [
+        "trusted",
+        "trusted",
+        "recur",
+        "tidy",
+        "time aware"
+      ]
+    ],
+    "optimizer": "CMA-ES, population 16",
+    "world_ranges": "first and last index, both included; seed = split start (train 0, dev 10000000, test 20000000) + index"
+  },
+  "runs": {
+    "g1": {
+      "note": "earlier version of the world, superseded by g1b",
+      "comparison_dev": [
+        300,
+        399
+      ]
+    },
+    "g1b": {
+      "rule_choice_train": [
+        0,
+        45
+      ],
+      "probe_train": [
+        46,
+        69
+      ],
+      "comparison_dev": [
+        300,
+        399
+      ]
+    },
+    "g2-pilot": {
+      "arms": [
+        "isolated",
+        "sequential",
+        "joint"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "rounds": 100,
+      "histories_per_run": 17904,
+      "train": [
+        10000,
+        10199
+      ],
+      "comparison_dev": [
+        400,
+        499
+      ],
+      "lead_over_sequential": [
+        0.03286111111111111,
+        -0.007085416666666664,
+        0.06516874999999997
+      ],
+      "decision": "Go"
+    },
+    "g2-longer": {
+      "arms": [
+        "sequential",
+        "joint"
+      ],
+      "seeds": [
+        3,
+        4,
+        5
+      ],
+      "rounds": 400,
+      "histories_per_run": 81120,
+      "train": [
+        11000,
+        13399
+      ],
+      "comparison_dev": [
+        500,
+        599
+      ],
+      "lead_over_sequential": [
+        -0.004694444444444444,
+        -0.04700208333333334,
+        0.03283333333333333
+      ],
+      "decision": "Not settled"
+    },
+    "g2-attempt": {
+      "arms": [
+        "joint"
+      ],
+      "runs": [
+        "5% plain A",
+        "5% rule A",
+        "5% plain B",
+        "5% rule B",
+        "15% plain A",
+        "15% rule A",
+        "15% plain B",
+        "15% rule B",
+        "30% rule A",
+        "30% rule B"
+      ],
+      "search_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "first_step": {
+        "plain": 0.4,
+        "rule": 0.05
+      },
+      "rounds": 300,
+      "histories_per_run": 33152,
+      "train": [
+        14000,
+        16999
+      ],
+      "validation_dev": [
+        400,
+        499
+      ],
+      "comparison_dev": [
+        600,
+        699
+      ],
+      "lead_over_simple_rules": [
+        0.06416666666666666,
+        0.054416666666666676,
+        0.07391666666666666
+      ],
+      "decision": "Pass"
+    },
+    "g2-joint": {
+      "note": "added 2026-12-30; code not committed when run",
+      "arms": [
+        "isolated",
+        "sequential",
+        "joint"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "search_seeds": "200 + 10 * limit index + seed",
+      "order_seeds": "300 + seed",
+      "first_step": {
+        "all": 0.05,
+        "encode": 0.1,
+        "update": 0.4,
+        "consolidate": 0.4,
+        "forget": 0.1,
+        "retrieve": 0.1
+      },
+      "rounds": 300,
+      "histories_per_run": 33600,
+      "train": [
+        17000,
+        19999
+      ],
+      "comparison_dev": [
+        700,
+        899
+      ],
+      "lead_over_sequential": [
+        -0.007108333333333334,
+        -0.012692083333333335,
+        -0.0014747916666666713
+      ],
+      "lead_over_isolated": [
+        0.03206666666666666,
+        0.0045583333333333335,
+        0.061108749999999996
+      ],
+      "decision": "Ruled out"
+    }
+  },
+  "sealed_test_worlds_opened": 0,
+  "files": {
+    "results/g1/headroom.json": "65ec4d36ca0d2c6ad461ed068d592a1ba1cf224a00a24272a828eedc78b9db0a",
+    "results/g1/headroom_grades.npz": "4428ccc903f3eefeafe49666d9a6fe4829843eb781d9a62747feb705229193b9",
+    "results/g1b/headroom.json": "5ca5e3381ce8f32c47d1719b5adcde075f049a1f20b5e595f57ff1d19f136271",
+    "results/g1b/headroom_grades.npz": "b9ac6b475d56f1f0568169fa2446b0bf6e3f660e55dc550e731c1c3136a3f8f2",
+    "results/g1b/output.txt": "bc67895f47c32ff405a577701eae4f44bb978e938267fbec45c6871cb07a28e4",
+    "results/g2-attempt/attempt.json": "c03ef46df81072cd363b2e7eb2e44d222c9b35052a04a6cc1b6fdb62febb0775",
+    "results/g2-attempt/output.txt": "b876ba254e001bdf42af4e6d57a4a34ab9d8d1cba50fe9300c545627a224f227",
+    "results/g2-attempt/progress.pkl": "a54a6ef2625421d8b2ba222bd4070d7c83b95066d1a5a7aaadb7d31c10094c7f",
+    "results/g2-attempt/weights.npz": "a1c0b9bc05d35066bfa21d452fc4099bddbea715267eec888b4a0f00fa0f074c",
+    "results/g2-joint/comparison.npz": "c4fc023f3812e04f9d26fc261a8dd5d44209866aa04a90d3e92976f24aac488c",
+    "results/g2-joint/joint.json": "8f95a377103540f8537f830ad3ed7302e76ab9fce4a67b661a1be9f8f85dd632",
+    "results/g2-joint/output.txt": "a8339176c72ab88ad5b1125e0bca8be190d0afcef2421248ea5dd2c5bd5f6937",
+    "results/g2-joint/progress.pkl": "22c7f287f07c1a28c3386a82bb33c022d9a061637797750dbd8eeed794d091f9",
+    "results/g2-joint/weights.npz": "4eef63317f6191d555541deca9a111f829cd057e9422042f57cdd91e6c4253eb",
+    "results/g2-longer/output.txt": "497818df8c28dbc5bb50516eb900b68d41c8876721b7b9bf7572f15c6df0ab64",
+    "results/g2-longer/pilot.json": "423f0782b88fcccde8e9ae790c25a112bf6a50f6f61696fcbd2c53fba702f321",
+    "results/g2-longer/pilot_accuracy.npz": "5d61b1fd26d0541f44e514be9f0a5650935acff1e3bfb621f84b5a56edbb4178",
+    "results/g2-longer/progress.pkl": "28070891d2e3da57916d7c7c118fc7e5349fd1b7ae4760ab97ad65da12c32d7d",
+    "results/g2-longer/weights.npz": "999ce97a097908cf5b7aaecc0883c80ab8100306c5c173e6c75999e3e9072b3b",
+    "results/g2-pilot/output.txt": "1d2e1a49325c8efab72573fdbb97ac712886ec09a71561e1018f7de5c5cce191",
+    "results/g2-pilot/pilot.json": "4605c0ac628775f1a560ee481e05b48687e7a7da8ff20cda29089c3ce4a17c68",
+    "results/g2-pilot/pilot_accuracy.npz": "846ad193416a1c2331b0ce9f77966702c9a1431dfafabd737167e88e6352fbda",
+    "results/g2-pilot/weights.npz": "f6bab7c0e7b6666701cff55b35e8441e06929359fc29d0fbacd00f7ff5fe231d"
+  }
+}

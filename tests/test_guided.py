@@ -9,8 +9,8 @@ from mnemos.evaluation.headroom import SHARES, grade
 from mnemos.evaluation.attempt import BEST
 from mnemos.lifecycle.controller import History, MemorySystem, run_history
 from mnemos.policy.guided import GUIDED_SIZE, guided_rules, guided_start
-from mnemos.policy.linear import linear_rules, start_weights
-from mnemos.policy.train import Run
+from mnemos.policy.linear import SIZE, linear_rules, start_weights
+from mnemos.policy.train import ARMS, STAGES, Run, parts
 from mnemos.world.splits import load_world
 
 WORLDS = [load_world("train", 610 + i) for i in range(5)]
@@ -80,11 +80,66 @@ def test_only_tidy_forgetting_is_supported():
             guided_rules(guided_start("rule"), ("all", "trusted", "release", forget, "trusted"))
 
 
-def test_start_is_for_joint_only_and_all_weights_are_searched():
+RULE = guided_start("rule")
+
+
+def scored(run, rounds, goal=0.3):
+    """Every batch of proposals, with candidates near `goal` scoring best."""
+    batches = []
+    for _ in range(rounds):
+        batches.append((run._stage(), run.weights, np.array(run.propose())))
+        run.tell(-((batches[-1][2] - goal) ** 2).sum(axis=1))
+    return batches
+
+
+@pytest.mark.parametrize("size", (SIZE, GUIDED_SIZE))
+def test_parts_cover_every_weight_once(size):
+    found = parts(size)
+    assert np.array_equal(np.sort(np.concatenate([found[s] for s in STAGES])), np.arange(size))
+    assert np.array_equal(found["all"], np.arange(size))
+    if size == GUIDED_SIZE:
+        assert [len(found[s]) for s in STAGES] == [14, 14, 20, 16, 13]
+        assert [list(found[s][found[s] >= SIZE]) for s in STAGES] == [[70], [71, 72], [73, 74], [75], [76]]
+
+
+def test_parts_rejects_other_sizes():
     with pytest.raises(ValueError):
-        Run("sequential", 0, 100, start=guided_start("rule"))
-    run = Run("joint", 0, 100, start=guided_start("rule"))
-    batch = np.array(run.propose())
-    assert batch.shape == (16, GUIDED_SIZE) and (batch.std(axis=0) > 0).all()
-    run.tell(np.arange(16.0))
-    assert run.weights.shape == (GUIDED_SIZE,)
+        parts(GUIDED_SIZE + 1)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_each_arm_moves_its_own_stage_including_rule_weights(arm):
+    seen = set()
+    for stage, before, batch in scored(Run(arm, 0, 20, start=RULE), 20):
+        moved = (batch != (RULE if arm == "isolated" else before)).all(axis=0)
+        still = (batch == (RULE if arm == "isolated" else before)).all(axis=0)
+        assert np.array_equal(np.flatnonzero(moved), parts(GUIDED_SIZE)[stage])
+        assert still.sum() == GUIDED_SIZE - moved.sum()
+        seen.add(stage)
+    assert seen == ({"all"} if arm == "joint" else set(STAGES))
+
+
+def test_isolated_combines_stages_that_never_saw_each_other():
+    run = Run("isolated", 0, 100, start=RULE)
+    for stage, _, batch in scored(run, 100):
+        others = np.setdiff1d(np.arange(GUIDED_SIZE), parts(GUIDED_SIZE)[stage])
+        assert (batch[:, others] == RULE[others]).all()
+    assert (run.weights != RULE).all()
+
+
+def test_each_stage_uses_its_own_step():
+    steps = {s: 0.1 * (i + 1) for i, s in enumerate(STAGES)} | {"all": 0.05}
+    joint = Run("joint", 0, 20, start=RULE, step=steps)
+    joint.propose()
+    assert joint._searches["all"].sigma0 == 0.05
+    for arm in ("isolated", "sequential"):
+        run, widths = Run(arm, 0, 20, start=RULE, step=steps), []
+        for _ in range(20):
+            stage = run._stage()
+            batch = run.propose()
+            widths.append((stage, run._searches[stage].sigma0))
+            run.tell(-(np.array(batch) ** 2).sum(axis=1))
+        assert widths[0] == ("encode", steps["encode"])
+        half = 2 if arm == "sequential" else 1
+        assert all(w == steps[s] for s, w in widths[:10])
+        assert all(w == steps[s] / half for s, w in widths[10:])

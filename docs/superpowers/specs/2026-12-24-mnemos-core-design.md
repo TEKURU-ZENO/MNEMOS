@@ -10,6 +10,8 @@ The base is the blueprint's primary contribution, unchanged:
 
 Study 1 tests that sentence at small scale, with all five stages present. "Jointly" is the word most open to challenge and the one the literature leaves least settled, so it gets the primary experiment.
 
+> **Update, 2026-12-30: "jointly" is out of the thesis.** Joint training did not beat sequential training (-0.7 points [-1.3, -0.1]) in [the comparison](../plans/2026-12-29-g2-joint-comparison.md) whose rule was fixed in advance. As section 7 says for this case, the design continues with stages that are trained one after another. The thesis now reads: *a utility-driven, biologically inspired memory lifecycle architecture that **learns** encoding, consolidation, temporal updating, retrieval and selective forgetting from downstream experience utility.* The rest of this document is unchanged and keeps the original wording. Where P2 to P5 say "joint", read the sequentially trained controller.
+
 **Question.** Under a hard storage limit, does training all five memory stages together on later task success beat training the same stages separately, and does the result carry over to situations not seen in training?
 
 **Why it matters.** The answer decides whether MNEMOS is one learned system or a set of good parts. Either answer can be published. Only one of them supports building the full blueprint.

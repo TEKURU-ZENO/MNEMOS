@@ -1,3 +1,5 @@
+import hashlib
+
 import numpy as np
 import pytest
 
@@ -73,6 +75,18 @@ def test_arms_use_equal_budgets_touch_the_right_weights_and_learn(arm):
     if arm == "sequential":
         assert [next(iter(v)) for v in visits[::10]] == [*STAGES, *STAGES]
     assert np.sum((run.weights - goal) ** 2) < 0.6 * np.sum((start_weights() - goal) ** 2)
+
+
+@pytest.mark.parametrize("arm, fingerprint", [
+    ("isolated", "a4005d0ff9fa890f0eb35cd224ca240523b3f550346429a7313a9f58ada5b220"),
+    ("sequential", "733f1620409ff36b70a74f501bc69ae116bc7106ace4ded2c720cb7240ef22b9"),
+    ("joint", "1655ea0bead370b000d206af0865b9eff0fa232c0e60925ef2c0cc605127b663")])
+def test_old_runs_are_unchanged(arm, fingerprint):
+    """Taken before the trainer learned to use other starting points and steps."""
+    run = Run(arm, 0, 20)
+    for _ in range(20):
+        run.tell(np.array([-np.sum((w - 0.3) ** 2) for w in run.propose()]))
+    assert hashlib.sha256((np.round(run.weights, 10) + 0.0).tobytes()).hexdigest() == fingerprint
 
 
 def test_rounds_must_split_evenly():

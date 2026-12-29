@@ -21,6 +21,9 @@ def main(argv: list[str] | None = None) -> None:
     longer.add_argument("--out", type=Path, default=Path("results/g2-longer"))
     attempt = commands.add_parser("attempt", help="the single attempt to beat the simple rules (carries on if interrupted)")
     attempt.add_argument("--out", type=Path, default=Path("results/g2-attempt"))
+    joint = commands.add_parser("joint", help="compare joint, sequential and separate training (carries on if interrupted)")
+    joint.add_argument("--out", type=Path, default=Path("results/g2-joint"))
+    joint.add_argument("--hours", type=float, default=12, help="pause without a verdict after this many hours of training")
     args = parser.parse_args(argv)
     if args.command == "speed":
         from .evaluation.speed import extraction_speed, memory_speed
@@ -37,6 +40,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "attempt":
         from .evaluation.attempt import run as run_attempt
         run_attempt(args.out)
+    if args.command == "joint":
+        from .evaluation.joint import run as run_joint
+        run_joint(args.out, hours=args.hours)
 
 
 if __name__ == "__main__":
